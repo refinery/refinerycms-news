@@ -1,14 +1,14 @@
 class AddExternalUrlToNewsItems < ActiveRecord::Migration[4.2]
 
   def up
-    unless ::Refinery::News::Item.column_names.map(&:to_sym).include?(:external_url)
-      add_column ::Refinery::News::Item.table_name, :external_url, :string
+    unless column_exists?(:refinery_news_items, :external_url)
+      add_column :refinery_news_items, :external_url, :string
     end
   end
 
   def down
-    if ::Refinery::News::Item.column_names.map(&:to_sym).include?(:external_url)
-      remove_column ::Refinery::News::Item.table_name, :external_url
+    if column_exists?(:refinery_news_items, :external_url)
+      remove_column :refinery_news_items, :external_url
     end
   end
 

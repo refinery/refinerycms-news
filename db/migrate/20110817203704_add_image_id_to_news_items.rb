@@ -1,13 +1,13 @@
 class AddImageIdToNewsItems < ActiveRecord::Migration[4.2]
 
   def up
-    unless ::Refinery::News::Item.column_names.map(&:to_sym).include?(:image_id)
-      add_column ::Refinery::News::Item.table_name, :image_id, :integer
+    unless column_exists?(:refinery_news_items, :image_id)
+      add_column :refinery_news_items, :image_id, :integer
     end
   end
 
   def down
-    remove_column ::Refinery::News::Item.table_name, :image_id
+    remove_column :refinery_news_items, :image_id
   end
 
 end

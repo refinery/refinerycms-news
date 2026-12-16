@@ -2,49 +2,61 @@ source "https://rubygems.org"
 
 gemspec
 
-gem 'refinerycms', '~> 4.0.3'
+gem 'rails', ENV['RAILS_VERSION'] if ENV['RAILS_VERSION']
 
-group :development, :test do
-  gem 'refinerycms-testing', '~> 4.0.3'
-  gem 'listen'
+# Until refinerycms-settings 4.1 and refinerycms-acts-as-indexed 4.0 are released.
+gem "refinerycms-settings", git: "https://github.com/refinery/refinerycms-settings", branch: "master"
+gem "refinerycms-acts-as-indexed", git: "https://github.com/refinery/refinerycms-acts-as-indexed", branch: "main"
+gem "refinerycms-wymeditor", "~> 3.0"
+
+git "https://github.com/refinery/refinerycms", branch: "main" do
+  gem "refinerycms"
+
+  group :test do
+    gem "refinerycms-testing"
+  end
 end
-
-group :test do
-  gem 'pry'
-  gem 'launchy'
-  gem 'selenium-webdriver'
-end
-
-# Add support for refinerycms-acts-as-indexed
-gem 'refinerycms-acts-as-indexed', ['~> 3.0', '>= 3.0.0']
-
-# Add the default visual editor, for now.
-gem 'refinerycms-wymeditor', ['~> 2.2', '>= 2.2.0']
 
 # Database Configuration
-unless ENV['TRAVIS']
-  gem 'activerecord-jdbcsqlite3-adapter', :platform => :jruby
-  gem 'sqlite3', :platform => :ruby
+if !ENV["CI"] || ENV["DB"] == "sqlite3"
+  gem "activerecord-jdbcsqlite3-adapter", :platform => :jruby
+  gem "sqlite3", :platform => :ruby
 end
 
-if !ENV['TRAVIS'] || ENV['DB'] == 'mysql'
-  gem 'activerecord-jdbcmysql-adapter', :platform => :jruby
-  gem 'jdbc-mysql', '= 5.1.13', :platform => :jruby
-  gem 'mysql2', :platform => :ruby
+if !ENV["CI"] || ENV["DB"] == "mysql"
+  gem "activerecord-jdbcmysql-adapter", :platform => :jruby
+  gem "jdbc-mysql", "= 5.1.13", :platform => :jruby
+  gem "mysql2", :platform => :ruby
 end
 
-if !ENV['TRAVIS'] || ENV['DB'] == 'postgresql'
-  gem 'activerecord-jdbcpostgresql-adapter', :platform => :jruby
-  gem 'pg', :platform => :ruby
+if !ENV["CI"] || ENV["DB"] == "postgresql"
+  gem "activerecord-jdbcpostgresql-adapter", :platform => :jruby
+  gem "pg", :platform => :ruby
 end
 
-# Refinery/rails should pull in the proper versions of these
+gem "jruby-openssl", :platform => :jruby
+
 group :assets do
-  gem 'sass-rails'
-  gem 'coffee-rails'
+  gem "sass-rails"
+  gem "coffee-rails"
+  gem "uglifier"
+end
+
+gem 'listen'
+
+# Ruby 3.4+ extracted mutex_m from stdlib, but older Rails versions need it
+gem 'mutex_m' if RUBY_VERSION >= '3.4' && ENV['RAILS_VERSION']&.match?(/^~> [67]\./)
+
+gem 'json', '< 3' if ENV['RAILS_VERSION']&.match?(/^~> (6|7|8\.0)\./)
+
+group :test do
+  gem "database_cleaner-active_record"
+  gem "launchy"
+  gem "pry"
+  gem "puma"
 end
 
 # Load local gems according to Refinery developer preference.
-if File.exist?(local_gemfile = File.expand_path('../.gemfile', __FILE__))
-  eval_gemfile local_gemfile
+if File.exist? local_gemfile = File.expand_path("../.gemfile", __FILE__)
+  eval File.read(local_gemfile)
 end

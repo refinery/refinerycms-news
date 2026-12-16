@@ -1,7 +1,7 @@
 class CreateNewsItems < ActiveRecord::Migration[4.2]
 
   def up
-    create_table ::Refinery::News::Item.table_name do |t|
+    create_table :refinery_news_items do |t|
       t.string :title
       t.text :body
       t.datetime :publish_date
@@ -9,15 +9,11 @@ class CreateNewsItems < ActiveRecord::Migration[4.2]
       t.timestamps
     end
 
-    add_index ::Refinery::News::Item.table_name, :id
+    add_index :refinery_news_items, :id
   end
 
   def down
-    ::Refinery::UserPlugin.destroy_all :name => "refinerycms_news"
-
-    ::Refinery::Page.delete_all :link_url => "/news"
-
-    drop_table ::Refinery::News::Item.table_name
+    drop_table :refinery_news_items
   end
 
 end

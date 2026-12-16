@@ -1,5 +1,5 @@
 class AddSlugToNewsItems < ActiveRecord::Migration[4.2]
   def change
-    add_column Refinery::News::Item.table_name, :slug, :string
+    add_column :refinery_news_items, :slug, :string
   end
 end

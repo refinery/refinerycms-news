@@ -3,7 +3,7 @@ require 'date'
 
 Gem::Specification.new do |s|
   s.name              = %q{refinerycms-news}
-  s.version           = %q{4.0.0}
+  s.version           = %q{4.1.0}
   s.description       = %q{A really straightforward open source Ruby on Rails news engine designed for integration with Refinery CMS.}
   s.summary           = %q{Ruby on Rails news engine for Refinery CMS.}
   s.email             = %q{info@refinerycms.com}
@@ -14,11 +14,10 @@ Gem::Specification.new do |s|
   s.files             = `git ls-files`.split("\n")
   s.test_files        = `git ls-files -- spec/*`.split("\n")
 
-  s.add_dependency 'refinerycms-core',     '~> 4.0'
+  s.add_dependency 'refinerycms-core',     '~> 4.1'
   s.add_dependency 'refinerycms-settings', '~> 4.0'
-  s.add_dependency 'friendly_id',          '~> 5.2'
-  s.add_dependency 'friendly_id-mobility', '~> 0.5'
+  s.add_dependency 'friendly_id',          '>= 5.4.0'
+  s.add_dependency 'friendly_id-mobility', '~> 1.0.4'
 
   # Development dependencies
-  s.add_development_dependency 'refinerycms-testing', '~> 4.0'
 end

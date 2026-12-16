@@ -144,6 +144,22 @@ module Refinery
           end
         end
       end
+
+      describe "#next and #prev" do
+        let!(:older) { FactoryBot.create(:news_item, :publish_date => 3.days.ago) }
+        let!(:middle) { FactoryBot.create(:news_item, :publish_date => 2.days.ago) }
+        let!(:newer) { FactoryBot.create(:news_item, :publish_date => 1.day.ago) }
+
+        it "finds the next newer item" do
+          expect(middle.next).to eq(newer)
+          expect(newer.next).to be_nil
+        end
+
+        it "finds the next older item" do
+          expect(middle.prev).to eq(older)
+          expect(older.prev).to be_nil
+        end
+      end
     end
   end
 end

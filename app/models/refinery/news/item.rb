@@ -1,14 +1,24 @@
 require 'acts_as_indexed'
-require 'mobility'
+require 'friendly_id'
+require 'friendly_id/mobility'
 
 module Refinery
   module News
     class Item < Refinery::Core::BaseModel
       extend FriendlyId
+      extend Mobility
 
       translates :title, :body, :slug
 
-      alias_attribute :content, :body
+      # alias_attribute only covers database columns since Rails 7.1, and
+      # body is a translated attribute, so alias it by hand.
+      def content
+        body
+      end
+
+      def content=(value)
+        self.body = value
+      end
 
       validates :title, :content, :publish_date, :presence => true
 
@@ -22,7 +32,7 @@ module Refinery
 
       # If title changes tell friendly_id to regenerate slug when saving record
       def should_generate_new_friendly_id?
-        attribute_changed?(:title)
+        title_changed?
       end
 
       def not_published? # has the published date not yet arrived?
@@ -51,9 +61,7 @@ module Refinery
         end
 
         def next(item)
-          self.send(:with_exclusive_scope) do
-            where("publish_date > ?", item.publish_date).order("publish_date ASC")
-          end
+          where("publish_date > ?", item.publish_date).reorder("publish_date ASC")
         end
 
         def previous(item)
@@ -83,9 +91,9 @@ module Refinery
         # rejects any page that has not been translated to the current locale.
         def translated
           includes(:translations).where(
-            translation_class.arel_table[:locale].eq(::Mobility.locale)
+            Translation.arel_table[:locale].eq(::Mobility.locale)
           ).where(
-            arel_table[:id].eq(translation_class.arel_table[:refinery_news_item_id])
+            arel_table[:id].eq(Translation.arel_table[:refinery_news_item_id])
           ).references(:translations)
         end
 

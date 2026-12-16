@@ -17,6 +17,17 @@ module Refinery
           get :index
           expect(response).to render_template(:index)
         end
+
+        context "as RSS" do
+          render_views
+
+          it "lists items with their publish date" do
+            get :index, format: :rss
+            expect(response.media_type).to eq("application/rss+xml")
+            expect(response.body).to include("<title>#{item.title}</title>")
+            expect(response.body).to include("<pubDate>#{item.publish_date.rfc822}</pubDate>")
+          end
+        end
       end
 
       describe "#show" do
